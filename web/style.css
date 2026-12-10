@@ -292,7 +292,7 @@ button, input, select, textarea { font: inherit; }
 }
 .save-status[data-state='saved'] { color: var(--green); }
 .save-status[data-state='error'], .error { color: var(--danger); }
-.word-count { white-space: nowrap; }
+.word-count { text-align: right; }
 .workspace-footer { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-top: .55rem; }
 .error { margin-top: .55rem; font-size: .9rem; }
 .delete-button { margin-left: auto; color: var(--danger); background: transparent; }

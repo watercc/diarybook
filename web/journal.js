@@ -72,13 +72,26 @@ function referencedPictures(body) {
     return new Set(Array.from(body.matchAll(pictureMarker), (match) => match[2]).filter((id) => pictures.has(id)));
 }
 
+function entryTextCount(body) {
+    let characters = 0;
+    const remainingText = body.replace(pictureMarker, ' ')
+        .replace(/(?=\p{Script=Han})\p{Ideographic}/gu, () => {
+            characters++;
+            return ' ';
+        });
+    const words = remainingText.split(/\s+/u).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+    const wordCount = `${numberFormat.format(words)} ${words === 1 ? 'word' : 'words'}`;
+    if (!characters) return wordCount;
+
+    const characterCount = `${numberFormat.format(characters)} Chinese ${characters === 1 ? 'character' : 'characters'}`;
+    return words ? `${wordCount} · ${characterCount}` : characterCount;
+}
+
 function updateEditorInfo() {
     byId('entry-day').textContent = hasValidDate() ? longDate.format(parseDate(dateField.value)) : '';
     const body = bodyField.value.trim();
-    const words = body.replace(pictureMarker, ' ').trim();
-    const count = words ? words.split(/\s+/u).length : 0;
     const hasPictures = referencedPictures(body).size > 0;
-    byId('word-count').textContent = `${numberFormat.format(count)} ${count === 1 ? 'word' : 'words'}`;
+    byId('word-count').textContent = entryTextCount(body);
     byId('editor-heading').textContent = savedEntry ? 'My journal' : 'New entry';
     saveButton.disabled = locked || Boolean(activeSave) || !hasValidDate() || !hasChanges();
     downloadButton.disabled = locked || !hasValidDate() || !(savedEntry || titleField.value.trim() || body);
